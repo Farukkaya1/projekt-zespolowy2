@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projekt Zespolowy — Formularz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Projekt Zespolowy</h1>
+    <p class="lead">Przykładowy formularz z walidacją i prostym API (PHP)</p>
+  </header>
+
+  <section class="card">
+    <h2>Dodaj wpis</h2>
+    <form id="form">
+      <div class="row">
+        <label>Imię
+          <input id="name" name="name" required>
+        </label>
+        <label>Email
+          <input id="email" name="email" type="email" required>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Cena
+          <input id="price" name="price" type="number" required>
+        </label>
+        <label>Data urodzenia
+          <input id="birthDate" name="birthDate" type="date" required>
+        </label>
+      </div>
+
+      <label>Kod
+        <input id="code" name="code" pattern="[A-Za-z0-9-]{4,20}" required>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Wyślij</button>
+        <button type="button" id="clearBtn" class="btn">Wyczyść</button>
+      </div>
+      <p class="hint">Token Authorization wymagany: <code>Bearer KAYA_SECRET_2025</code></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Lista wpisów</h2>
+    <div class="controls">
+      <input id="q" placeholder="Szukaj po email...">
+      <button id="searchBtn" class="btn">Szukaj</button>
+      <button id="refreshBtn" class="btn">Odśwież</button>
+    </div>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <footer class="foot">
+    <small>Autor: <strong>Ömer Faruk Kaya</strong> — <a href="mailto:omerfrkyaa@gmail.com">omerfrkyaa@gmail.com</a></small>
+  </footer>
+</main>
+
+<script>
+const API_BASE = '/projekt-zespolowy2/api';
+const TOKEN = 'Bearer KAYA_SECRET_2025';
+
+function el(id){ return document.getElementById(id); }
+
+async function fetchList(){
+  const q = el('q').value.trim();
+  let url = API_BASE + '/get.php';
+  if (q) url += '?email=' + encodeURIComponent(q);
+  const r = await fetch(url);
+  return r.json();
+}
+
+function render(items){
+  const list = el('list');
+  list.innerHTML = '';
+  if (!items || items.length === 0){
+    list.innerHTML = '<li class="empty">Brak wpisów</li>';
+    return;
+  }
+  items.forEach(it => {
+    const li = document.createElement('li');
+    li.className = 'list-item';
+    li.innerHTML = `
+      <div class="meta"><strong>${escapeHtml(it.name)}</strong> • ${escapeHtml(it.email)}</div>
+      <div class="data">Cena: ${escapeHtml(String(it.price))} • Data: ${escapeHtml(it.birthDate)} • Kod: ${escapeHtml(it.code)}</div>
+      <div class="row actions-inline">
+        <button class="btn small del" data-email="${encodeURIComponent(it.email)}">Usuń</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+
+  document.querySelectorAll('button.del').forEach(b=>{
+    b.addEventListener('click', async () => {
+      const email = decodeURIComponent(b.getAttribute('data-email'));
+      if (!confirm('Usunąć wpis `' + email + '` ?')) return;
+      const res = await fetch(API_BASE + '/delete.php', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','Authorization': TOKEN},
+        body: JSON.stringify({email})
+      });
+      const j = await res.json();
+      alert(JSON.stringify(j));
+      load();
+    });
+  });
+}
+
+function escapeHtml(s){
+  return (s || '').toString().replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+}
+
+async function load(){
+  const data = await fetchList();
+  if (data.items) render(data.items);
+  else if (Array.isArray(data)) render(data);
+  else render([]);
+}
+
+document.getElementById('form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const payload = {
+    name: el('name').value.trim(),
+    email: el('email').value.trim(),
+    price: Number(el('price').value),
+    birthDate: el('birthDate').value,
+    code: el('code').value.trim()
+  };
+  const res = await fetch(API_BASE + '/submit.php', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Authorization': TOKEN},
+    body: JSON.stringify(payload)
+  });
+  const j = await res.json();
+  if (res.status === 201) {
+    alert('Utworzono!');
+    el('form').reset();
+    load();
+  } else {
+    alert('Błąd: ' + JSON.stringify(j));
+  }
+});
+
+el('clearBtn').addEventListener('click', ()=> el('form').reset());
+el('refreshBtn').addEventListener('click', load);
+el('searchBtn').addEventListener('click', load);
+
+load();
+</script>
+</body>
+</html>

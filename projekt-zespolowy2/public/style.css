@@ -1,0 +1,35 @@
+/* public/style.css - modern card look */
+:root{
+  --bg:#f4f7fb;
+  --card:#fff;
+  --muted:#6b7280;
+  --accent:#4f46e5;
+  --accent-2:#06b6d4;
+  --radius:12px;
+  --shadow: 0 8px 24px rgba(18,25,40,0.08);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eef2ff,#f8fafc);color:#0f172a}
+.wrap{max-width:980px;margin:36px auto;padding:20px}
+.top{margin-bottom:18px}
+h1{margin:0;font-size:1.6rem}
+.lead{color:var(--muted);margin-top:6px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.row{display:flex;gap:12px}
+.row label{flex:1;display:flex;flex-direction:column;gap:6px}
+input[type="text"], input[type="email"], input[type="number"], input[type="date"], input, textarea{padding:10px;border-radius:10px;border:1px solid #e6e9f2;background:#fff}
+label{font-size:0.9rem;color:#0f172a}
+.actions{margin-top:12px;display:flex;gap:10px}
+.btn{border:0;padding:8px 12px;border-radius:10px;cursor:pointer;background:#eef2ff;color:var(--accent);font-weight:600}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+.btn.small{padding:6px 8px;border-radius:8px;font-size:0.85rem}
+.hint{color:var(--muted);font-size:0.85rem;margin-top:8px}
+.controls{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.list-item{background:#fbfdff;border-radius:10px;padding:12px;border:1px solid #eef2ff;box-shadow:0 6px 18px rgba(12,18,36,0.04)}
+.meta{font-weight:700}
+.data{color:var(--muted);margin-top:6px}
+.actions-inline{margin-top:8px;display:flex;gap:8px;align-items:center}
+.foot{text-align:center;color:var(--muted);margin-top:16px}
+.empty{color:var(--muted)}
