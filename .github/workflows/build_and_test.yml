@@ -1,0 +1,44 @@
+name: build_and_test
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, json
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Ensure data directory
+        run: mkdir -p data && echo "[]" > data/db.json
+
+      - name: Start PHP server
+        run: php -S 127.0.0.1:8000 -t . >/dev/null 2>&1 &
+      
+      - name: Wait for server
+        run: sleep 6
+
+      - name: Make tests executable
+        run: chmod +x tests/integration.sh
+
+      - name: Create fake notexists.php
+        run: |
+          echo "<?php http_response_code(404); echo json_encode(['error'=>'not found']); ?>" > api/notexists.php
+
+      - name: Run integration tests
+        env:
+          BASE: http://127.0.0.1:8000
+          AUTH_HEADER: "Authorization: Bearer KAYA_SECRET_2025"
+        run: ./tests/integration.sh
